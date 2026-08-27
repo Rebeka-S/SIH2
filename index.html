@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="S.P.O.T - Shikayat Prabhandhan Our Tracking - civic issue reporting and solution tracking demo">
+  <title>S.P.O.T - Shikayat Prabhandhan Our Tracking</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIINfQ3w9KjFZ5dQ6pKQ8L9p6P8gP7s2P4E="
+    crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="S.P.O.T - Shikayat Prabhandhan Our Tracking home">
+      <span class="brand-mark">J</span>
+      <span><strong>Jharkhand</strong><small>S.P.O.T</small></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#home" data-i18n="navHome">Home</a>
+      <a href="#report" data-i18n="navReport">Report Issue</a>
+      <a href="#tracking" data-i18n="navTracking">Tracking</a>
+      <a href="#reports" data-i18n="navReports">Submitted Reports</a>
+    </nav>
+    <label class="language-control">
+      <span class="sr-only">Interface language</span>
+      <select id="interfaceLanguage" aria-label="Interface language">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="ta">தமிழ்</option>
+      </select>
+    </label>
+  </header>
+
+  <main>
+    <section id="home" class="page hero-page">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow" data-i18n="eyebrow">CITIZEN • UNIVERSITY • INDUSTRY • GOVERNMENT</span>
+          <h1 data-i18n="heroTitle">Turn local problems into <span>real solutions.</span></h1>
+          <p data-i18n="heroText">A transparent digital space to report civic challenges, route them to the right department, track progress, and connect communities with innovators.</p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#report" data-i18n="reportBtn">Report a Problem</a>
+            <a class="btn secondary" href="#reports" data-i18n="viewReports">View Reports</a>
+          </div>
+          <div class="mini-stats">
+            <div><strong id="statTotal">0</strong><span data-i18n="issues">Issues</span></div>
+            <div><strong id="statProgress">0</strong><span data-i18n="progress">In Progress</span></div>
+            <div><strong id="statResolved">0</strong><span data-i18n="resolved">Resolved</span></div>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="orb orb-a"></div><div class="orb orb-b"></div>
+          <div class="flow-card">
+            <span>01</span><strong>Citizen reports</strong><small>Photo • voice • location</small>
+          </div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-card accent">
+            <span>02</span><strong>AI categorizes</strong><small>Department + priority</small>
+          </div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-card">
+            <span>03</span><strong>Solution delivered</strong><small>Track every milestone</small>
+          </div>
+        </div>
+      </div>
+      <div class="team-strip">
+        <div><span data-i18n="builtBy">Built for Smart India Hackathon</span><strong>Team CivicSpark</strong></div>
+        <div><span>Citizen</span><span>University</span><span>Industry</span><span>Government</span></div>
+      </div>
+    </section>
+
+    <section id="report" class="page">
+      <div class="section-heading">
+        <span class="eyebrow">01 / REPORT</span>
+        <h2 data-i18n="reportTitle">Tell us what needs attention.</h2>
+        <p data-i18n="reportSub">Every field is optional except the issue description and location.</p>
+      </div>
+
+      <form id="issueForm" novalidate>
+        <div class="form-card">
+          <div class="card-heading"><span class="step">1</span><div><h3>Personal details</h3><p>Contact information for follow-up.</p></div></div>
+          <div class="form-grid">
+            <label>Full name<input id="fullName" name="fullName" type="text" autocomplete="name"></label>
+            <label>Phone number<input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <div class="card-heading"><span class="step">2</span><div><h3>Problem description</h3><p>Describe the issue clearly.</p></div></div>
+          <div class="voice-row">
+            <label class="grow">Description
+              <textarea id="description" name="description" rows="6" required aria-describedby="descriptionHelp"></textarea>
+            </label>
+            <div class="voice-panel">
+              <button type="button" id="micBtn" class="mic-btn" aria-label="Start voice recording" aria-pressed="false">🎙</button>
+              <div id="waveform" class="waveform" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+              <small id="recordingStatus">Voice input</small>
+            </div>
+          </div>
+          <p id="descriptionHelp" class="hint">Voice input uses your browser's speech recognition when available.</p>
+          <label class="language-inline">Voice/interface language
+            <select id="voiceLanguage" name="voiceLanguage">
+              <option value="en-IN">English</option>
+              <option value="hi-IN">हिन्दी</option>
+              <option value="ta-IN">தமிழ்</option>
+            </select>
+          </label>
+          <div class="error" id="formError" role="alert"></div>
+        </div>
+
+        <div class="form-card">
+          <div class="card-heading"><span class="step">3</span><div><h3>Evidence</h3><p>Add photographs or videos that help explain the issue.</p></div></div>
+          <label class="dropzone" id="dropzone" for="evidenceInput" tabindex="0">
+            <input id="evidenceInput" type="file" multiple accept=".jpg,.jpeg,.png,.heic,.mp4,.mov,.avi,image/jpeg,image/png,video/mp4,video/quicktime,video/x-msvideo">
+            <span class="upload-icon">＋</span><strong>Drop files here or choose files</strong><small>JPG, PNG, HEIC, MP4, MOV, AVI</small>
+          </label>
+          <div id="previewGrid" class="preview-grid" aria-live="polite"></div>
+        </div>
+
+        <div class="form-card">
+          <div class="card-heading"><span class="step">4</span><div><h3>Location</h3><p>Use the map or enter an address manually.</p></div></div>
+          <div class="location-tabs" role="tablist">
+            <button type="button" class="loc-tab active" data-location="map">Map Integration</button>
+            <button type="button" class="loc-tab" data-location="manual">Manual Entry</button>
+          </div>
+          <div id="mapPanel">
+            <div id="map" aria-label="Interactive location map"></div>
+            <button type="button" class="btn small" id="geoBtn">Use my current location</button>
+          </div>
+          <div id="manualPanel" class="hidden">
+            <div class="form-grid">
+              <label>Address<textarea id="address" rows="3"></textarea></label>
+              <label>District<select id="district"></select></label>
+            </div>
+          </div>
+          <input type="hidden" id="latitude"><input type="hidden" id="longitude">
+        </div>
+
+        <button class="btn primary submit-btn" type="submit">Submit Problem</button>
+      </form>
+    </section>
+
+    <section id="tracking" class="page tinted">
+      <div class="section-heading">
+        <span class="eyebrow">02 / TRACKING</span>
+        <h2>Track a reported issue.</h2>
+        <p>Enter a tracking ID to view the current workflow stage.</p>
+      </div>
+      <div class="tracking-search">
+        <label class="grow">Tracking ID<input id="trackingInput" type="text"></label>
+        <button class="btn primary" id="trackBtn" type="button">Track</button>
+      </div>
+      <div id="trackingResult" class="tracking-result empty">No report selected.</div>
+    </section>
+
+    <section id="reports" class="page">
+      <div class="section-heading split">
+        <div><span class="eyebrow">03 / REPORTS</span><h2>Submitted Reports</h2><p>Search, filter and add solution details to demo reports.</p></div>
+        <a href="#report" class="btn primary">＋ New Report</a>
+      </div>
+      <div class="filters">
+        <input id="searchReports" type="search" aria-label="Search reports" placeholder="Search tracking ID, description, district">
+        <select id="statusFilter" aria-label="Filter by status"><option value="">All statuses</option><option>Pending</option><option>Under Review</option><option>In Progress</option><option>Resolved</option></select>
+        <select id="categoryFilter" aria-label="Filter by department"><option value="">All departments</option></select>
+      </div>
+      <div id="reportsGrid" class="reports-grid"></div>
+    </section>
+  </main>
+
+  <div id="solutionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="solutionTitle">
+    <div class="modal-card">
+      <button class="modal-close" id="closeModal" aria-label="Close dialog">×</button>
+      <span class="eyebrow">SOLUTION</span><h2 id="solutionTitle">Add Solution</h2>
+      <label>Resolution details<textarea id="solutionText" rows="7"></textarea></label>
+      <label>Solution language<select id="solutionLanguage"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option></select></label>
+      <button class="btn primary" id="saveSolution">Save Solution</button>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""></script>
+  <script src="script.js"></script>
+</body>
+</html>
